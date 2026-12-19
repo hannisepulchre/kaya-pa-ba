@@ -1,4 +1,4 @@
-// Equivalents table from Article 11, Sec. 1 (final rating scale)
+// equivalents table from article 11, sec. 1 (final rating scale)
 const GRADE_TABLE = [
   { grade: 1.0, min: 98, max: 100 },
   { grade: 1.1, min: 96, max: 97 },
@@ -51,7 +51,7 @@ function calcRequiredExamGrade({
   const currentPct = gradeToMinPercent(currentGrade);
   const targetPct = gradeToMinPercent(targetGrade);
 
-  // Fallback to linear 1.0–5.0 math if a non-table value (e.g. midterm conditional 3.1–3.5) is entered
+  // fallback to linear 1.0–5.0 math if a non-table value (e.g. midterm conditional 3.1–3.5) is entered
   if (currentPct === null || targetPct === null) {
     const standingWeight = 1 - finalWeight;
     const required =
@@ -60,8 +60,8 @@ function calcRequiredExamGrade({
     const conditionalNote =
       currentGrade > 3.0 && currentGrade < 5.0
         ? isMidterm
-          ? "Using linear fallback for 3.1–3.5 conditional standing."
-          : "Note: 3.1–3.5 is a midterm-only conditional standing."
+          ? "using linear fallback for 3.1–3.5 conditional standing."
+          : "note: 3.1–3.5 is a midterm-only conditional standing."
         : null;
 
     if (required < 1.0) {
@@ -73,7 +73,7 @@ function calcRequiredExamGrade({
     }
     if (required >= 5.0) {
       return {
-        headline: "SAFE",
+        headline: "safe",
         status: "locked_in",
         note: conditionalNote,
       };
@@ -92,16 +92,16 @@ function calcRequiredExamGrade({
     };
   }
 
-  // Exact percentage math using Article 11 equivalents, converted back to decimal grade
+  // exact percentage math using article 11 equivalents, converted back to decimal grade
   const standingWeight = 1 - finalWeight;
   const requiredPct = (targetPct - currentPct * standingWeight) / finalWeight;
   const reqPctRounded = Math.ceil(requiredPct);
 
   if (requiredPct <= 0) {
     return {
-      headline: "SAFE",
+      headline: "safe",
       status: "locked_in",
-      note: `Already covered even at 0% on the ${examLabel}.`,
+      note: `already covered even at 0% on the ${examLabel}.`,
     };
   }
 
@@ -109,7 +109,7 @@ function calcRequiredExamGrade({
     return {
       headline: "1.0",
       status: "impossible",
-      note: `Above 100% needed on the ${examLabel}.`,
+      note: `above 100% needed on the ${examLabel}.`,
     };
   }
 
@@ -118,11 +118,11 @@ function calcRequiredExamGrade({
   if (reqPctRounded < 75) {
     const isAlreadyAhead = currentGrade <= targetGrade && targetGrade >= 3.0;
     return {
-      headline: isAlreadyAhead ? "SAFE" : mappedGrade,
+      headline: isAlreadyAhead ? "safe" : mappedGrade,
       status: isAlreadyAhead ? "locked_in" : "above_passing_cutoff",
       note: isAlreadyAhead
-        ? `Standing is already ahead of ${targetGrade.toFixed(1)}.`
-        : `Below 3.0 equivalent on the ${examLabel}.`,
+        ? `standing is already ahead of ${targetGrade.toFixed(1)}.`
+        : `below 3.0 equivalent on the ${examLabel}.`,
     };
   }
 
@@ -137,23 +137,23 @@ function getStatusCopy(mode) {
   const term = mode === "midterm" ? "midterm exam" : "final exam";
   return {
     locked_in: {
-      label: "Safe / Locked In",
-      message: `You're already on track for your target based on your current standing and ${term} weight.`,
+      label: "safe / locked in",
+      message: `you're already on track for your target based on your current standing and ${term} weight.`,
     },
     possible: {
-      label: "Still Possible",
-      message: `This is the grade equivalent you need on the ${term} to reach your target.`,
+      label: "still possible",
+      message: `this is the grade equivalent you need on the ${term} to reach your target.`,
     },
     above_passing_cutoff: {
-      label: "Borderline",
+      label: "borderline",
       message:
         mode === "midterm"
-          ? "Midterm standing is below the 75% (3.0) equivalent cutoff; check your syllabus."
+          ? "midterm standing is below the 75% (3.0) equivalent cutoff; check your syllabus."
           : "3.1–3.5 only apply to midterm ratings—final ratings use 1.0–3.0 or 5.0.",
     },
     impossible: {
-      label: "Out of Reach",
-      message: `Even a 1.0 (98–100%) on the ${term} isn't enough to reach this target.`,
+      label: "out of reach",
+      message: `even a 1.0 (98–100%) on the ${term} isn't enough to reach this target.`,
     },
   };
 }
@@ -212,7 +212,7 @@ function saveInputs() {
       }),
     );
   } catch {
-    // Ignore storage quota or private-mode errors
+    // ignore storage quota or private-mode errors
   }
 }
 
@@ -231,7 +231,7 @@ function loadInputs() {
       targetInput.value = saved.targetGrade;
     }
   } catch {
-    // Ignore malformed saved data
+    // ignore malformed saved data
   }
 }
 
@@ -299,7 +299,7 @@ resetBtn.addEventListener("click", () => {
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
-    // Ignore storage errors
+    // ignore storage errors
   }
   syncModeUI();
   clearError();
@@ -318,20 +318,20 @@ form.addEventListener("submit", (event) => {
   const currentGrade = parseFloat(currentInput.value);
   const finalWeightPct = parseFloat(weightInput.value);
   const targetGrade = parseFloat(targetInput.value);
-  const examLabel = currentMode === "midterm" ? "Midterm Exam" : "Final Exam";
+  const examLabel = currentMode === "midterm" ? "midterm exam" : "final exam";
 
   if (Number.isNaN(currentGrade) || currentGrade < 1.0 || currentGrade > 5.0) {
-    return showError("Enter a valid Current Standing between 1.0 and 5.0.");
+    return showError("enter a valid current standing between 1.0 and 5.0.");
   }
   if (
     Number.isNaN(finalWeightPct) ||
     finalWeightPct <= 0 ||
     finalWeightPct >= 100
   ) {
-    return showError(`Enter a valid ${examLabel} Weight between 1% and 99%.`);
+    return showError(`enter a valid ${examLabel} weight between 1% and 99%.`);
   }
   if (Number.isNaN(targetGrade) || targetGrade < 1.0 || targetGrade > 5.0) {
-    return showError("Enter a valid Target Grade between 1.0 and 5.0.");
+    return showError("enter a valid target grade between 1.0 and 5.0.");
   }
 
   saveInputs();
@@ -378,22 +378,22 @@ copyBtn.addEventListener("click", async () => {
   const targetGrade = targetInput.value;
   const badgeText = statusBadge.textContent.trim();
   const headlineText = requiredGradeEl.textContent.trim();
-  const termLabel = currentMode === "midterm" ? "Midterm" : "Final";
+  const termLabel = currentMode === "midterm" ? "midterm" : "final";
 
   const summary = [
-    `Kaya Pa Ba? (${termLabel}) Summary`,
-    `Standing: ${currentGrade}`,
-    `${termLabel} Weight: ${finalWeightPct}%`,
-    `Target: ${targetGrade}`,
-    `Result: ${headlineText} (${badgeText})`,
+    `kaya pa ba? (${termLabel}) summary`,
+    `standing: ${currentGrade}`,
+    `${termLabel} weight: ${finalWeightPct}%`,
+    `target: ${targetGrade}`,
+    `result: ${headlineText} (${badgeText})`,
   ].join(" | ");
 
   try {
     await navigator.clipboard.writeText(summary);
-    copyStatus.textContent = "Copied!";
+    copyStatus.textContent = "copied!";
     copyStatus.classList.remove("hidden");
   } catch {
-    copyStatus.textContent = "Copy failed";
+    copyStatus.textContent = "copy failed";
     copyStatus.classList.remove("hidden");
   }
 });
