@@ -38,13 +38,13 @@ let mode = "midterm";
 
 function gradeToMinPercent(grade) {
   const rounded = Number(grade.toFixed(1));
-  if (rounded >= 5.0) return 0;
+  if (rounded >= 5.0) return 0; // 74-below / failed per article 11
   const row = GRADE_TABLE.find((r) => r.grade === rounded);
   return row ? row.min : null;
 }
 
 function percentToGrade(pct) {
-  const rounded = Math.round(pct);
+  const rounded = Math.ceil(pct);
   if (rounded > 100) return 1.0;
   if (rounded <= 74) return 5.0;
   const row = GRADE_TABLE.find((r) => rounded >= r.min && rounded <= r.max);
@@ -93,6 +93,7 @@ function compute() {
 
   saveState();
 
+  // failed standing guard: 5.0 standing against passing target is out of reach
   if (currentGrade >= 5.0 && targetGrade <= 3.0) {
     resultEl.textContent = "1.0";
     resultEl.className = "big-result danger";

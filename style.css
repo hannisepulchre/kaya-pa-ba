@@ -23,7 +23,7 @@ body {
   background-color: #16181f;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 24px;
-  padding: 26px 24px 24px;
+  padding: 26px 24px 22px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -107,7 +107,7 @@ input[type="number"]:focus {
   padding-top: 8px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .result-line {
@@ -129,7 +129,7 @@ input[type="number"]:focus {
 }
 
 .big-result.danger {
-  color: #f87171;
+  color: #ef4444;
 }
 
 .result-sub {
@@ -157,4 +157,10 @@ input[type="number"]:focus {
 .meter[data-fill="4"] span:nth-child(-n+4) { background-color: #b5e853; }
 .meter[data-fill="3"] span:nth-child(-n+3) { background-color: #b5e853; }
 .meter[data-fill="2"] span:nth-child(-n+2) { background-color: #fb923c; }
-.meter[data-fill="1"] span:nth-child(1) { background-color: #f87171; }
+.meter[data-fill="1"] span:nth-child(1) { background-color: #ef4444; }
+
+.footer-note {
+  font-size: 0.75rem;
+  color: #71717a;
+  text-align: center;
+}
