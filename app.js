@@ -174,6 +174,7 @@ const statusBadge = document.getElementById("status-badge");
 const requiredGradeEl = document.getElementById("required-grade");
 const rawNoteEl = document.getElementById("raw-note");
 const resultMessageEl = document.getElementById("result-message");
+const meterEl = document.getElementById("readiness-meter");
 const copyBtn = document.getElementById("copy-btn");
 const copyStatus = document.getElementById("copy-status");
 
@@ -184,12 +185,8 @@ function syncModeUI() {
   modeBtns.forEach((btn) => {
     btn.classList.toggle("is-active", btn.dataset.mode === currentMode);
   });
-  weightLabel.textContent = isMidterm
-    ? "Midterm Exam Weight (%)"
-    : "Final Exam Weight (%)";
-  targetLabel.textContent = isMidterm
-    ? "Target Midterm Grade (1.0 – 5.0)"
-    : "Target Final Grade (1.0 – 5.0)";
+  weightLabel.textContent = isMidterm ? "midterm weight" : "final weight";
+  targetLabel.textContent = isMidterm ? "target midterm" : "target final";
 }
 
 function showError(message) {
@@ -309,6 +306,7 @@ resetBtn.addEventListener("click", () => {
   syncPresetActive();
   copyStatus.classList.add("hidden");
   resultBox.classList.add("hidden");
+  if (meterEl) meterEl.dataset.fill = "0";
   currentInput.focus();
 });
 
@@ -360,6 +358,17 @@ form.addEventListener("submit", (event) => {
   }
 
   resultMessageEl.textContent = info.message;
+
+  if (meterEl) {
+    const fillMap = {
+      locked_in: "6",
+      possible: "4",
+      above_passing_cutoff: "2",
+      impossible: "1",
+    };
+    meterEl.dataset.fill = fillMap[status] || "0";
+  }
+
   resultBox.classList.remove("hidden");
 });
 
