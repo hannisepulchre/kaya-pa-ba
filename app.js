@@ -22,6 +22,7 @@ const GRADE_TABLE = [
   { grade: 3.0, min: 75, max: 75 },
 ];
 
+const GRADE_OPTIONS = [...GRADE_TABLE.map((r) => r.grade), 5.0];
 const STORAGE_KEY = "kaya_pa_ba_minimal_v1";
 
 const titleEl = document.getElementById("calc-title");
@@ -36,6 +37,16 @@ const meterEl = document.getElementById("meter");
 
 let mode = "midterm";
 
+function populateGradeSelects() {
+  const optionsHtml = GRADE_OPTIONS.map(
+    (g) => `<option value="${g.toFixed(1)}">${g.toFixed(1)}</option>`,
+  ).join("");
+  currentInput.innerHTML = optionsHtml;
+  targetInput.innerHTML = optionsHtml;
+  currentInput.value = "2.5";
+  targetInput.value = "3.0";
+}
+
 function gradeToMinPercent(grade) {
   const rounded = Number(grade.toFixed(1));
   if (rounded >= 5.0) return 0; // 74-below / failed per article 11
@@ -49,6 +60,11 @@ function percentToGrade(pct) {
   if (rounded <= 74) return 5.0;
   const row = GRADE_TABLE.find((r) => rounded >= r.min && rounded <= r.max);
   return row ? row.grade : 5.0;
+}
+
+function bestPossibleGrade(currentPct, standingWeight, finalWeight) {
+  const maxPct = currentPct * standingWeight + 100 * finalWeight;
+  return percentToGrade(maxPct).toFixed(1);
 }
 
 function saveState() {
@@ -75,14 +91,10 @@ function compute() {
 
   if (
     Number.isNaN(currentGrade) ||
-    currentGrade < 1.0 ||
-    currentGrade > 5.0 ||
     Number.isNaN(weightPct) ||
     weightPct <= 0 ||
     weightPct >= 100 ||
-    Number.isNaN(targetGrade) ||
-    targetGrade < 1.0 ||
-    targetGrade > 5.0
+    Number.isNaN(targetGrade)
   ) {
     resultEl.textContent = "—";
     resultEl.className = "big-result";
@@ -93,19 +105,23 @@ function compute() {
 
   saveState();
 
-  // failed standing guard: 5.0 standing against passing target is out of reach
-  if (currentGrade >= 5.0 && targetGrade <= 3.0) {
-    resultEl.textContent = "nope";
-    resultEl.className = "big-result danger";
-    resultSubEl.innerHTML = `out of reach<br />for ${term}`;
-    meterEl.dataset.fill = "1";
-    return;
-  }
-
   const finalWeight = weightPct / 100;
   const standingWeight = 1 - finalWeight;
   const currentPct = gradeToMinPercent(currentGrade);
   const targetPct = gradeToMinPercent(targetGrade);
+
+  // failed standing guard: 5.0 standing against passing target is out of reach
+  if (currentGrade >= 5.0 && targetGrade <= 3.0) {
+    const best =
+      currentPct !== null
+        ? bestPossibleGrade(currentPct, standingWeight, finalWeight)
+        : "5.0";
+    resultEl.textContent = "nope";
+    resultEl.className = "big-result danger";
+    resultSubEl.innerHTML = `best possible: ${best}<br />for ${term}`;
+    meterEl.dataset.fill = "1";
+    return;
+  }
 
   let headline = "";
   let fill = "4";
@@ -138,10 +154,11 @@ function compute() {
       fill = "6";
       sub = `already covered<br />for ${term}`;
     } else if (requiredPct > 100) {
+      const best = bestPossibleGrade(currentPct, standingWeight, finalWeight);
       headline = "nope";
       fill = "1";
       tone = "danger";
-      sub = `out of reach<br />for ${term}`;
+      sub = `best possible: ${best}<br />for ${term}`;
     } else if (reqPctRounded < 75) {
       const ahead = currentGrade <= targetGrade && targetGrade >= 3.0;
       headline = ahead ? "safe" : percentToGrade(reqPctRounded).toFixed(1);
@@ -172,6 +189,8 @@ function syncMode() {
   compute();
 }
 
+populateGradeSelects();
+
 modeToggle.addEventListener("click", () => {
   mode = mode === "midterm" ? "final" : "midterm";
   syncMode();
@@ -179,15 +198,26 @@ modeToggle.addEventListener("click", () => {
 
 [currentInput, weightInput, targetInput].forEach((el) => {
   el.addEventListener("input", compute);
+  el.addEventListener("change", compute);
 });
 
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
   if (saved) {
     if (saved.mode === "midterm" || saved.mode === "final") mode = saved.mode;
-    if (saved.currentGrade) currentInput.value = saved.currentGrade;
+    if (
+      saved.currentGrade &&
+      [...currentInput.options].some((o) => o.value === saved.currentGrade)
+    ) {
+      currentInput.value = saved.currentGrade;
+    }
     if (saved.weight) weightInput.value = saved.weight;
-    if (saved.targetGrade) targetInput.value = saved.targetGrade;
+    if (
+      saved.targetGrade &&
+      [...targetInput.options].some((o) => o.value === saved.targetGrade)
+    ) {
+      targetInput.value = saved.targetGrade;
+    }
   }
 } catch {
   // ignore malformed storage

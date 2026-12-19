@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0b0d11" />
+  <meta name="theme-color" content="#2b2d42" />
   <title>kaya pa ba?</title>
   <link
     rel="icon"
@@ -24,15 +24,7 @@
     <div class="rows">
       <div class="row">
         <label for="current-grade">current grade</label>
-        <input
-          type="number"
-          id="current-grade"
-          step="0.1"
-          min="1.0"
-          max="5.0"
-          value="2.5"
-          inputmode="decimal"
-        />
+        <select id="current-grade" aria-label="current grade"></select>
       </div>
 
       <div class="row">
@@ -50,15 +42,7 @@
 
       <div class="row">
         <label for="target-grade">target grade</label>
-        <input
-          type="number"
-          id="target-grade"
-          step="0.1"
-          min="1.0"
-          max="5.0"
-          value="3.0"
-          inputmode="decimal"
-        />
+        <select id="target-grade" aria-label="target grade"></select>
       </div>
     </div>
 
