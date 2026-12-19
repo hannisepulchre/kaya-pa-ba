@@ -95,7 +95,7 @@ function compute() {
 
   // failed standing guard: 5.0 standing against passing target is out of reach
   if (currentGrade >= 5.0 && targetGrade <= 3.0) {
-    resultEl.textContent = "1.0";
+    resultEl.textContent = "nope";
     resultEl.className = "big-result danger";
     resultSubEl.innerHTML = `out of reach<br />for ${term}`;
     meterEl.dataset.fill = "1";
@@ -116,7 +116,7 @@ function compute() {
     const required =
       (targetGrade - currentGrade * standingWeight) / finalWeight;
     if (required < 1.0) {
-      headline = "1.0";
+      headline = "nope";
       fill = "1";
       tone = "danger";
       sub = `out of reach<br />for ${term}`;
@@ -138,7 +138,7 @@ function compute() {
       fill = "6";
       sub = `already covered<br />for ${term}`;
     } else if (requiredPct > 100) {
-      headline = "1.0";
+      headline = "nope";
       fill = "1";
       tone = "danger";
       sub = `out of reach<br />for ${term}`;
