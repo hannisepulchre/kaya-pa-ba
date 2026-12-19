@@ -16,63 +16,84 @@
   <main class="card" aria-label="grade calculator">
     <div class="card-header">
       <h1 id="calc-title">midterm calculator</h1>
-      <button type="button" id="mode-toggle" class="mode-pill" aria-label="switch between midterm and final">
-        midterm
-      </button>
+      <div class="header-actions">
+        <button type="button" id="view-toggle" class="mode-pill ghost-pill" aria-label="switch between target and gwa">
+          gwa
+        </button>
+        <button type="button" id="mode-toggle" class="mode-pill" aria-label="switch between midterm and final">
+          midterm
+        </button>
+      </div>
     </div>
 
-    <div class="rows">
-      <div class="row">
-        <label for="current-grade">current grade</label>
-        <select id="current-grade" aria-label="current grade"></select>
-      </div>
-
-      <div class="row">
-        <label id="weight-label" for="final-weight">weight of the midterm</label>
-        <input
-          type="number"
-          id="final-weight"
-          step="1"
-          min="1"
-          max="99"
-          value="40"
-          inputmode="numeric"
-        />
-      </div>
-
-      <div class="row">
-        <label for="target-grade">target grade</label>
-        <select id="target-grade" aria-label="target grade"></select>
-      </div>
-
-      <div class="row slider-row">
-        <div class="slider-header">
-          <label for="what-if-slider">what-if exam score</label>
-          <span id="what-if-value" class="slider-value">85%</span>
+    <section id="target-view">
+      <div class="rows">
+        <div class="row">
+          <label for="current-grade">current grade</label>
+          <select id="current-grade" aria-label="current grade"></select>
         </div>
-        <input
-          type="range"
-          id="what-if-slider"
-          min="50"
-          max="100"
-          step="1"
-          value="85"
-          aria-label="what-if exam score percentage"
-        />
-        <p id="what-if-output" class="what-if-output">midterm grade: —</p>
-      </div>
-    </div>
 
-    <div class="result-area" aria-live="polite">
-      <div class="result-line">
-        <span id="required-grade" class="big-result">safe</span>
-        <span id="result-sub" class="result-sub">needed on<br />the midterm</span>
+        <div class="row">
+          <label id="weight-label" for="final-weight">weight of the midterm</label>
+          <input
+            type="number"
+            id="final-weight"
+            step="1"
+            min="1"
+            max="99"
+            value="40"
+            inputmode="numeric"
+          />
+        </div>
+
+        <div class="row">
+          <label for="target-grade">target grade</label>
+          <select id="target-grade" aria-label="target grade"></select>
+        </div>
+
+        <div class="row slider-row">
+          <div class="slider-header">
+            <label for="what-if-slider">what-if exam score</label>
+            <span id="what-if-value" class="slider-value">85%</span>
+          </div>
+          <input
+            type="range"
+            id="what-if-slider"
+            min="50"
+            max="100"
+            step="1"
+            value="85"
+            aria-label="what-if exam score percentage"
+          />
+          <p id="what-if-output" class="what-if-output">midterm grade: —</p>
+        </div>
       </div>
 
-      <div id="meter" class="meter" data-fill="6" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span><span></span>
+      <div class="result-area" aria-live="polite">
+        <div class="result-line">
+          <span id="required-grade" class="big-result">safe</span>
+          <span id="result-sub" class="result-sub">needed on<br />the midterm</span>
+        </div>
+
+        <div id="meter" class="meter" data-fill="6" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <section id="gwa-view" class="hidden" aria-label="gwa calculator">
+      <div id="gwa-list" class="gwa-list"></div>
+
+      <button type="button" id="add-subject-btn" class="add-btn">+ add subject</button>
+
+      <div class="result-area" aria-live="polite">
+        <div class="result-line">
+          <span id="gwa-value" class="big-result">—</span>
+          <span id="gwa-sub" class="result-sub">weighted gwa<br />0.0 units</span>
+        </div>
+        <p id="gwa-honor" class="what-if-output">add subjects to check standing</p>
+      </div>
+    </section>
   </main>
 
   <script src="app.js"></script>

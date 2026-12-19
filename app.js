@@ -24,9 +24,14 @@ const GRADE_TABLE = [
 
 const GRADE_OPTIONS = [...GRADE_TABLE.map((r) => r.grade), 5.0];
 const STORAGE_KEY = "kaya_pa_ba_minimal_v1";
+const GWA_STORAGE_KEY = "kaya_pa_ba_gwa_v1";
 
 const titleEl = document.getElementById("calc-title");
+const viewToggle = document.getElementById("view-toggle");
 const modeToggle = document.getElementById("mode-toggle");
+const targetView = document.getElementById("target-view");
+const gwaView = document.getElementById("gwa-view");
+
 const weightLabel = document.getElementById("weight-label");
 const currentInput = document.getElementById("current-grade");
 const weightInput = document.getElementById("final-weight");
@@ -38,21 +43,36 @@ const resultEl = document.getElementById("required-grade");
 const resultSubEl = document.getElementById("result-sub");
 const meterEl = document.getElementById("meter");
 
-let mode = "midterm";
+const gwaListEl = document.getElementById("gwa-list");
+const addSubjectBtn = document.getElementById("add-subject-btn");
+const gwaValueEl = document.getElementById("gwa-value");
+const gwaSubEl = document.getElementById("gwa-sub");
+const gwaHonorEl = document.getElementById("gwa-honor");
 
-function populateGradeSelects() {
-  const optionsHtml = GRADE_OPTIONS.map(
+let view = "target";
+let mode = "midterm";
+let gwaSubjects = [
+  { name: "it 201", units: 3, grade: "2.0" },
+  { name: "it 202", units: 3, grade: "1.8" },
+];
+
+function gradeOptionsHtml() {
+  return GRADE_OPTIONS.map(
     (g) => `<option value="${g.toFixed(1)}">${g.toFixed(1)}</option>`,
   ).join("");
-  currentInput.innerHTML = optionsHtml;
-  targetInput.innerHTML = optionsHtml;
+}
+
+function populateGradeSelects() {
+  const html = gradeOptionsHtml();
+  currentInput.innerHTML = html;
+  targetInput.innerHTML = html;
   currentInput.value = "2.5";
   targetInput.value = "3.0";
 }
 
 function gradeToMinPercent(grade) {
   const rounded = Number(grade.toFixed(1));
-  if (rounded >= 5.0) return 0; // 74-below / failed per article 11
+  if (rounded >= 5.0) return 0;
   const row = GRADE_TABLE.find((r) => r.grade === rounded);
   return row ? row.min : null;
 }
@@ -70,11 +90,12 @@ function bestPossibleGrade(currentPct, standingWeight, finalWeight) {
   return percentToGrade(maxPct).toFixed(1);
 }
 
-function saveState() {
+function saveTargetState() {
   try {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
+        view,
         mode,
         currentGrade: currentInput.value,
         weight: weightInput.value,
@@ -82,6 +103,14 @@ function saveState() {
         whatIfScore: whatIfSlider.value,
       }),
     );
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function saveGwaState() {
+  try {
+    localStorage.setItem(GWA_STORAGE_KEY, JSON.stringify(gwaSubjects));
   } catch {
     // ignore storage errors
   }
@@ -141,14 +170,13 @@ function compute() {
     return;
   }
 
-  saveState();
+  saveTargetState();
 
   const finalWeight = weightPct / 100;
   const standingWeight = 1 - finalWeight;
   const currentPct = gradeToMinPercent(currentGrade);
   const targetPct = gradeToMinPercent(targetGrade);
 
-  // failed standing guard: 5.0 standing against passing target is out of reach
   if (currentGrade >= 5.0 && targetGrade <= 3.0) {
     const best =
       currentPct !== null
@@ -219,6 +247,87 @@ function compute() {
   updateWhatIf();
 }
 
+function computeGwa() {
+  let weightedSum = 0;
+  let totalUnits = 0;
+  let hasFailed = false;
+
+  gwaSubjects.forEach((s) => {
+    const units = parseFloat(s.units);
+    const grade = parseFloat(s.grade);
+    if (!Number.isNaN(units) && units > 0 && !Number.isNaN(grade)) {
+      weightedSum += units * grade;
+      totalUnits += units;
+      if (grade >= 5.0) hasFailed = true;
+    }
+  });
+
+  if (totalUnits === 0) {
+    gwaValueEl.textContent = "—";
+    gwaValueEl.className = "big-result";
+    gwaSubEl.innerHTML = "weighted gwa<br />0.0 units";
+    gwaHonorEl.textContent = "add subjects to check standing";
+    return;
+  }
+
+  const gwa = weightedSum / totalUnits;
+  gwaValueEl.textContent = gwa.toFixed(2);
+  gwaSubEl.innerHTML = `weighted gwa<br />${totalUnits} units`;
+
+  if (hasFailed || gwa > 3.0) {
+    gwaValueEl.className = "big-result danger";
+    gwaHonorEl.textContent = "has failing/conditional standing";
+  } else if (gwa <= 1.2) {
+    gwaValueEl.className = "big-result";
+    gwaHonorEl.textContent =
+      "latin honors range (check residency & no grade below rule)";
+  } else if (gwa <= 1.75) {
+    gwaValueEl.className = "big-result";
+    gwaHonorEl.textContent = "dean's/honor standing range";
+  } else {
+    gwaValueEl.className = "big-result warn";
+    gwaHonorEl.textContent = "passing standing";
+  }
+}
+
+function renderGwaList() {
+  const opts = gradeOptionsHtml();
+  gwaListEl.innerHTML = gwaSubjects
+    .map(
+      (s, idx) => `
+      <div class="gwa-item">
+        <input type="text" data-idx="${idx}" data-field="name" value="${s.name}" placeholder="subj" />
+        <input type="number" data-idx="${idx}" data-field="units" min="1" max="12" step="0.5" value="${s.units}" />
+        <select data-idx="${idx}" data-field="grade">${opts}</select>
+        <button type="button" class="remove-btn" data-remove="${idx}" aria-label="remove subject">×</button>
+      </div>
+    `,
+    )
+    .join("");
+
+  gwaListEl.querySelectorAll("select").forEach((sel) => {
+    const idx = Number(sel.dataset.idx);
+    sel.value = gwaSubjects[idx].grade;
+  });
+
+  computeGwa();
+}
+
+function syncView() {
+  const isGwa = view === "gwa";
+  targetView.classList.toggle("hidden", isGwa);
+  gwaView.classList.toggle("hidden", !isGwa);
+  modeToggle.classList.toggle("hidden", isGwa);
+  viewToggle.textContent = isGwa ? "calc" : "gwa";
+
+  if (isGwa) {
+    titleEl.textContent = "gwa calculator";
+    computeGwa();
+  } else {
+    syncMode();
+  }
+}
+
 function syncMode() {
   const isMidterm = mode === "midterm";
   titleEl.textContent = isMidterm ? "midterm calculator" : "finals calculator";
@@ -231,6 +340,12 @@ function syncMode() {
 
 populateGradeSelects();
 
+viewToggle.addEventListener("click", () => {
+  view = view === "target" ? "gwa" : "target";
+  saveTargetState();
+  syncView();
+});
+
 modeToggle.addEventListener("click", () => {
   mode = mode === "midterm" ? "final" : "midterm";
   syncMode();
@@ -242,13 +357,54 @@ modeToggle.addEventListener("click", () => {
 });
 
 whatIfSlider.addEventListener("input", () => {
-  saveState();
+  saveTargetState();
   updateWhatIf();
+});
+
+addSubjectBtn.addEventListener("click", () => {
+  gwaSubjects.push({
+    name: `subj ${gwaSubjects.length + 1}`,
+    units: 3,
+    grade: "2.0",
+  });
+  saveGwaState();
+  renderGwaList();
+});
+
+gwaListEl.addEventListener("input", (e) => {
+  const el = e.target;
+  const idx = Number(el.dataset.idx);
+  const field = el.dataset.field;
+  if (Number.isNaN(idx) || !field || !gwaSubjects[idx]) return;
+  gwaSubjects[idx][field] = el.value;
+  saveGwaState();
+  computeGwa();
+});
+
+gwaListEl.addEventListener("change", (e) => {
+  const el = e.target;
+  const idx = Number(el.dataset.idx);
+  const field = el.dataset.field;
+  if (Number.isNaN(idx) || !field || !gwaSubjects[idx]) return;
+  gwaSubjects[idx][field] = el.value;
+  saveGwaState();
+  computeGwa();
+});
+
+gwaListEl.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-remove]");
+  if (!btn) return;
+  const idx = Number(btn.dataset.remove);
+  if (gwaSubjects.length <= 1) return;
+  gwaSubjects.splice(idx, 1);
+  saveGwaState();
+  renderGwaList();
 });
 
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
   if (saved) {
+    if (saved.view === "target" || saved.view === "gwa") view = saved.view;
     if (saved.mode === "midterm" || saved.mode === "final") mode = saved.mode;
     if (
       saved.currentGrade &&
@@ -269,4 +425,14 @@ try {
   // ignore malformed storage
 }
 
-syncMode();
+try {
+  const savedGwa = JSON.parse(localStorage.getItem(GWA_STORAGE_KEY) || "null");
+  if (Array.isArray(savedGwa) && savedGwa.length > 0) {
+    gwaSubjects = savedGwa;
+  }
+} catch {
+  // ignore malformed storage
+}
+
+renderGwaList();
+syncView();
