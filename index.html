@@ -44,6 +44,23 @@
         <label for="target-grade">target grade</label>
         <select id="target-grade" aria-label="target grade"></select>
       </div>
+
+      <div class="row slider-row">
+        <div class="slider-header">
+          <label for="what-if-slider">what-if exam score</label>
+          <span id="what-if-value" class="slider-value">85%</span>
+        </div>
+        <input
+          type="range"
+          id="what-if-slider"
+          min="50"
+          max="100"
+          step="1"
+          value="85"
+          aria-label="what-if exam score percentage"
+        />
+        <p id="what-if-output" class="what-if-output">midterm grade: —</p>
+      </div>
     </div>
 
     <div class="result-area" aria-live="polite">

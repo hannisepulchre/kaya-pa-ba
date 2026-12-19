@@ -31,6 +31,9 @@ const weightLabel = document.getElementById("weight-label");
 const currentInput = document.getElementById("current-grade");
 const weightInput = document.getElementById("final-weight");
 const targetInput = document.getElementById("target-grade");
+const whatIfSlider = document.getElementById("what-if-slider");
+const whatIfValueEl = document.getElementById("what-if-value");
+const whatIfOutputEl = document.getElementById("what-if-output");
 const resultEl = document.getElementById("required-grade");
 const resultSubEl = document.getElementById("result-sub");
 const meterEl = document.getElementById("meter");
@@ -76,11 +79,45 @@ function saveState() {
         currentGrade: currentInput.value,
         weight: weightInput.value,
         targetGrade: targetInput.value,
+        whatIfScore: whatIfSlider.value,
       }),
     );
   } catch {
     // ignore storage errors
   }
+}
+
+function updateWhatIf() {
+  const currentGrade = parseFloat(currentInput.value);
+  const weightPct = parseFloat(weightInput.value);
+  const examScore = parseFloat(whatIfSlider.value);
+  const label = mode === "midterm" ? "midterm grade" : "final grade";
+
+  whatIfValueEl.textContent = `${examScore}%`;
+
+  if (
+    Number.isNaN(currentGrade) ||
+    Number.isNaN(weightPct) ||
+    weightPct <= 0 ||
+    weightPct >= 100
+  ) {
+    whatIfOutputEl.textContent = `${label}: —`;
+    return;
+  }
+
+  const finalWeight = weightPct / 100;
+  const standingWeight = 1 - finalWeight;
+  const currentPct = gradeToMinPercent(currentGrade);
+
+  if (currentPct === null) {
+    whatIfOutputEl.textContent = `${label}: —`;
+    return;
+  }
+
+  const projectedPct = currentPct * standingWeight + examScore * finalWeight;
+  const projectedGrade = percentToGrade(projectedPct).toFixed(1);
+
+  whatIfOutputEl.textContent = `${label}: ${projectedGrade} (${projectedPct.toFixed(1)}%)`;
 }
 
 function compute() {
@@ -100,6 +137,7 @@ function compute() {
     resultEl.className = "big-result";
     resultSubEl.innerHTML = `needed on<br />the ${term}`;
     meterEl.dataset.fill = "0";
+    updateWhatIf();
     return;
   }
 
@@ -120,6 +158,7 @@ function compute() {
     resultEl.className = "big-result danger";
     resultSubEl.innerHTML = `best possible: ${best}<br />for ${term}`;
     meterEl.dataset.fill = "1";
+    updateWhatIf();
     return;
   }
 
@@ -177,6 +216,7 @@ function compute() {
   resultEl.className = `big-result ${tone}`.trim();
   resultSubEl.innerHTML = sub;
   meterEl.dataset.fill = fill;
+  updateWhatIf();
 }
 
 function syncMode() {
@@ -201,6 +241,11 @@ modeToggle.addEventListener("click", () => {
   el.addEventListener("change", compute);
 });
 
+whatIfSlider.addEventListener("input", () => {
+  saveState();
+  updateWhatIf();
+});
+
 try {
   const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
   if (saved) {
@@ -218,6 +263,7 @@ try {
     ) {
       targetInput.value = saved.targetGrade;
     }
+    if (saved.whatIfScore) whatIfSlider.value = saved.whatIfScore;
   }
 } catch {
   // ignore malformed storage
