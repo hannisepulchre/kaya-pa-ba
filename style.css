@@ -93,8 +93,7 @@ label {
 }
 
 input[type="number"],
-input[type="text"],
-select {
+input[type="text"] {
   width: 96px;
   padding: 8px 10px;
   border: none;
@@ -104,13 +103,8 @@ select {
   font-size: 1rem;
   font-weight: 600;
   text-align: center;
-  text-align-last: center;
   outline: none;
   appearance: textfield;
-}
-
-select {
-  cursor: pointer;
 }
 
 input[type="number"]::-webkit-outer-spin-button,
@@ -119,38 +113,11 @@ input[type="number"]::-webkit-inner-spin-button {
   margin: 0;
 }
 
-input:focus,
-select:focus {
+input:focus {
   box-shadow: 0 0 0 2px rgba(181, 232, 83, 0.45);
 }
 
-.slider-row {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.slider-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.slider-value {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #b5e853;
-}
-
-input[type="range"] {
-  width: 100%;
-  accent-color: #b5e853;
-  cursor: pointer;
-}
-
-.what-if-output {
+.gwa-note {
   font-size: 0.9rem;
   color: #a1a1aa;
 }
@@ -177,8 +144,7 @@ input[type="range"] {
   font-size: 0.9rem;
 }
 
-.gwa-item input[type="number"],
-.gwa-item select {
+.gwa-item input[type="number"] {
   width: 100%;
   font-size: 0.9rem;
   padding: 8px 6px;

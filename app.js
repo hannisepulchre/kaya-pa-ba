@@ -22,7 +22,6 @@ const GRADE_TABLE = [
   { grade: 3.0, min: 75, max: 75 },
 ];
 
-const GRADE_OPTIONS = [...GRADE_TABLE.map((r) => r.grade), 5.0];
 const STORAGE_KEY = "kaya_pa_ba_minimal_v1";
 const GWA_STORAGE_KEY = "kaya_pa_ba_gwa_v1";
 
@@ -36,9 +35,6 @@ const weightLabel = document.getElementById("weight-label");
 const currentInput = document.getElementById("current-grade");
 const weightInput = document.getElementById("final-weight");
 const targetInput = document.getElementById("target-grade");
-const whatIfSlider = document.getElementById("what-if-slider");
-const whatIfValueEl = document.getElementById("what-if-value");
-const whatIfOutputEl = document.getElementById("what-if-output");
 const resultEl = document.getElementById("required-grade");
 const resultSubEl = document.getElementById("result-sub");
 const meterEl = document.getElementById("meter");
@@ -55,20 +51,6 @@ let gwaSubjects = [
   { name: "it 201", units: 3, grade: "2.0" },
   { name: "it 202", units: 3, grade: "1.8" },
 ];
-
-function gradeOptionsHtml() {
-  return GRADE_OPTIONS.map(
-    (g) => `<option value="${g.toFixed(1)}">${g.toFixed(1)}</option>`,
-  ).join("");
-}
-
-function populateGradeSelects() {
-  const html = gradeOptionsHtml();
-  currentInput.innerHTML = html;
-  targetInput.innerHTML = html;
-  currentInput.value = "2.5";
-  targetInput.value = "3.0";
-}
 
 function gradeToMinPercent(grade) {
   const rounded = Number(grade.toFixed(1));
@@ -100,7 +82,6 @@ function saveTargetState() {
         currentGrade: currentInput.value,
         weight: weightInput.value,
         targetGrade: targetInput.value,
-        whatIfScore: whatIfSlider.value,
       }),
     );
   } catch {
@@ -116,39 +97,6 @@ function saveGwaState() {
   }
 }
 
-function updateWhatIf() {
-  const currentGrade = parseFloat(currentInput.value);
-  const weightPct = parseFloat(weightInput.value);
-  const examScore = parseFloat(whatIfSlider.value);
-  const label = mode === "midterm" ? "midterm grade" : "final grade";
-
-  whatIfValueEl.textContent = `${examScore}%`;
-
-  if (
-    Number.isNaN(currentGrade) ||
-    Number.isNaN(weightPct) ||
-    weightPct <= 0 ||
-    weightPct >= 100
-  ) {
-    whatIfOutputEl.textContent = `${label}: —`;
-    return;
-  }
-
-  const finalWeight = weightPct / 100;
-  const standingWeight = 1 - finalWeight;
-  const currentPct = gradeToMinPercent(currentGrade);
-
-  if (currentPct === null) {
-    whatIfOutputEl.textContent = `${label}: —`;
-    return;
-  }
-
-  const projectedPct = currentPct * standingWeight + examScore * finalWeight;
-  const projectedGrade = percentToGrade(projectedPct).toFixed(1);
-
-  whatIfOutputEl.textContent = `${label}: ${projectedGrade} (${projectedPct.toFixed(1)}%)`;
-}
-
 function compute() {
   const currentGrade = parseFloat(currentInput.value);
   const weightPct = parseFloat(weightInput.value);
@@ -157,16 +105,19 @@ function compute() {
 
   if (
     Number.isNaN(currentGrade) ||
+    currentGrade < 1.0 ||
+    currentGrade > 5.0 ||
     Number.isNaN(weightPct) ||
     weightPct <= 0 ||
     weightPct >= 100 ||
-    Number.isNaN(targetGrade)
+    Number.isNaN(targetGrade) ||
+    targetGrade < 1.0 ||
+    targetGrade > 5.0
   ) {
     resultEl.textContent = "—";
     resultEl.className = "big-result";
     resultSubEl.innerHTML = `needed on<br />the ${term}`;
     meterEl.dataset.fill = "0";
-    updateWhatIf();
     return;
   }
 
@@ -186,7 +137,6 @@ function compute() {
     resultEl.className = "big-result danger";
     resultSubEl.innerHTML = `best possible: ${best}<br />for ${term}`;
     meterEl.dataset.fill = "1";
-    updateWhatIf();
     return;
   }
 
@@ -244,7 +194,6 @@ function compute() {
   resultEl.className = `big-result ${tone}`.trim();
   resultSubEl.innerHTML = sub;
   meterEl.dataset.fill = fill;
-  updateWhatIf();
 }
 
 function computeGwa() {
@@ -255,7 +204,13 @@ function computeGwa() {
   gwaSubjects.forEach((s) => {
     const units = parseFloat(s.units);
     const grade = parseFloat(s.grade);
-    if (!Number.isNaN(units) && units > 0 && !Number.isNaN(grade)) {
+    if (
+      !Number.isNaN(units) &&
+      units > 0 &&
+      !Number.isNaN(grade) &&
+      grade >= 1.0 &&
+      grade <= 5.0
+    ) {
       weightedSum += units * grade;
       totalUnits += units;
       if (grade >= 5.0) hasFailed = true;
@@ -291,24 +246,18 @@ function computeGwa() {
 }
 
 function renderGwaList() {
-  const opts = gradeOptionsHtml();
   gwaListEl.innerHTML = gwaSubjects
     .map(
       (s, idx) => `
       <div class="gwa-item">
         <input type="text" data-idx="${idx}" data-field="name" value="${s.name}" placeholder="subj" />
-        <input type="number" data-idx="${idx}" data-field="units" min="1" max="12" step="0.5" value="${s.units}" />
-        <select data-idx="${idx}" data-field="grade">${opts}</select>
+        <input type="number" data-idx="${idx}" data-field="units" min="1" max="12" step="0.5" value="${s.units}" inputmode="decimal" />
+        <input type="number" data-idx="${idx}" data-field="grade" min="1.0" max="5.0" step="0.1" value="${s.grade}" inputmode="decimal" placeholder="1.0–5.0" />
         <button type="button" class="remove-btn" data-remove="${idx}" aria-label="remove subject">×</button>
       </div>
     `,
     )
     .join("");
-
-  gwaListEl.querySelectorAll("select").forEach((sel) => {
-    const idx = Number(sel.dataset.idx);
-    sel.value = gwaSubjects[idx].grade;
-  });
 
   computeGwa();
 }
@@ -338,8 +287,6 @@ function syncMode() {
   compute();
 }
 
-populateGradeSelects();
-
 viewToggle.addEventListener("click", () => {
   view = view === "target" ? "gwa" : "target";
   saveTargetState();
@@ -353,12 +300,6 @@ modeToggle.addEventListener("click", () => {
 
 [currentInput, weightInput, targetInput].forEach((el) => {
   el.addEventListener("input", compute);
-  el.addEventListener("change", compute);
-});
-
-whatIfSlider.addEventListener("input", () => {
-  saveTargetState();
-  updateWhatIf();
 });
 
 addSubjectBtn.addEventListener("click", () => {
@@ -372,16 +313,6 @@ addSubjectBtn.addEventListener("click", () => {
 });
 
 gwaListEl.addEventListener("input", (e) => {
-  const el = e.target;
-  const idx = Number(el.dataset.idx);
-  const field = el.dataset.field;
-  if (Number.isNaN(idx) || !field || !gwaSubjects[idx]) return;
-  gwaSubjects[idx][field] = el.value;
-  saveGwaState();
-  computeGwa();
-});
-
-gwaListEl.addEventListener("change", (e) => {
   const el = e.target;
   const idx = Number(el.dataset.idx);
   const field = el.dataset.field;
@@ -406,20 +337,9 @@ try {
   if (saved) {
     if (saved.view === "target" || saved.view === "gwa") view = saved.view;
     if (saved.mode === "midterm" || saved.mode === "final") mode = saved.mode;
-    if (
-      saved.currentGrade &&
-      [...currentInput.options].some((o) => o.value === saved.currentGrade)
-    ) {
-      currentInput.value = saved.currentGrade;
-    }
+    if (saved.currentGrade) currentInput.value = saved.currentGrade;
     if (saved.weight) weightInput.value = saved.weight;
-    if (
-      saved.targetGrade &&
-      [...targetInput.options].some((o) => o.value === saved.targetGrade)
-    ) {
-      targetInput.value = saved.targetGrade;
-    }
-    if (saved.whatIfScore) whatIfSlider.value = saved.whatIfScore;
+    if (saved.targetGrade) targetInput.value = saved.targetGrade;
   }
 } catch {
   // ignore malformed storage

@@ -30,7 +30,16 @@
       <div class="rows">
         <div class="row">
           <label for="current-grade">current grade</label>
-          <select id="current-grade" aria-label="current grade"></select>
+          <input
+            type="number"
+            id="current-grade"
+            step="0.1"
+            min="1.0"
+            max="5.0"
+            value="2.5"
+            inputmode="decimal"
+            aria-label="current grade"
+          />
         </div>
 
         <div class="row">
@@ -48,24 +57,16 @@
 
         <div class="row">
           <label for="target-grade">target grade</label>
-          <select id="target-grade" aria-label="target grade"></select>
-        </div>
-
-        <div class="row slider-row">
-          <div class="slider-header">
-            <label for="what-if-slider">what-if exam score</label>
-            <span id="what-if-value" class="slider-value">85%</span>
-          </div>
           <input
-            type="range"
-            id="what-if-slider"
-            min="50"
-            max="100"
-            step="1"
-            value="85"
-            aria-label="what-if exam score percentage"
+            type="number"
+            id="target-grade"
+            step="0.1"
+            min="1.0"
+            max="5.0"
+            value="3.0"
+            inputmode="decimal"
+            aria-label="target grade"
           />
-          <p id="what-if-output" class="what-if-output">midterm grade: —</p>
         </div>
       </div>
 
@@ -91,7 +92,7 @@
           <span id="gwa-value" class="big-result">—</span>
           <span id="gwa-sub" class="result-sub">weighted gwa<br />0.0 units</span>
         </div>
-        <p id="gwa-honor" class="what-if-output">add subjects to check standing</p>
+        <p id="gwa-honor" class="gwa-note">add subjects to check standing</p>
       </div>
     </section>
   </main>
