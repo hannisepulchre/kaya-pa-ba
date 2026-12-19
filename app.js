@@ -38,7 +38,7 @@ let mode = "midterm";
 
 function gradeToMinPercent(grade) {
   const rounded = Number(grade.toFixed(1));
-  if (rounded >= 5.0) return 74;
+  if (rounded >= 5.0) return 0;
   const row = GRADE_TABLE.find((r) => r.grade === rounded);
   return row ? row.min : null;
 }
@@ -49,6 +49,22 @@ function percentToGrade(pct) {
   if (rounded <= 74) return 5.0;
   const row = GRADE_TABLE.find((r) => rounded >= r.min && rounded <= r.max);
   return row ? row.grade : 5.0;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        mode,
+        currentGrade: currentInput.value,
+        weight: weightInput.value,
+        targetGrade: targetInput.value,
+      }),
+    );
+  } catch {
+    // ignore storage errors
+  }
 }
 
 function compute() {
@@ -72,6 +88,16 @@ function compute() {
     resultEl.className = "big-result";
     resultSubEl.innerHTML = `needed on<br />the ${term}`;
     meterEl.dataset.fill = "0";
+    return;
+  }
+
+  saveState();
+
+  if (currentGrade >= 5.0 && targetGrade <= 3.0) {
+    resultEl.textContent = "1.0";
+    resultEl.className = "big-result danger";
+    resultSubEl.innerHTML = `out of reach<br />for ${term}`;
+    meterEl.dataset.fill = "1";
     return;
   }
 
@@ -133,20 +159,6 @@ function compute() {
   resultEl.className = `big-result ${tone}`.trim();
   resultSubEl.innerHTML = sub;
   meterEl.dataset.fill = fill;
-
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({
-        mode,
-        currentGrade: currentInput.value,
-        weight: weightInput.value,
-        targetGrade: targetInput.value,
-      }),
-    );
-  } catch {
-    // ignore storage errors
-  }
 }
 
 function syncMode() {
