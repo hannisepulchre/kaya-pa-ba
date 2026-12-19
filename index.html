@@ -3,113 +3,75 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b0d11" />
   <title>kaya pa ba?</title>
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%23f8fafc'%3E3.0%3C/text%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316181f'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='800' fill='%23b5e853'%3E3.0%3C/text%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="container">
-    <div class="hero">
-      <img src="assets/hero-card.png" alt="kaya pa ba? grade calculator hero card" />
+  <main class="card" aria-label="grade calculator">
+    <div class="card-header">
+      <h1 id="calc-title">midterm calculator</h1>
+      <button type="button" id="mode-toggle" class="mode-pill" aria-label="switch between midterm and final">
+        midterm
+      </button>
     </div>
 
-    <section class="card" aria-label="grade calculator">
-      <div class="card-top">
-        <div class="mode-switch" role="group" aria-label="term mode">
-          <button type="button" class="mode-btn is-active" data-mode="midterm">midterm</button>
-          <button type="button" class="mode-btn" data-mode="final">final</button>
-        </div>
-        <span class="scale-pill">1.0–5.0</span>
+    <div class="rows">
+      <div class="row">
+        <label for="current-grade">current grade</label>
+        <input
+          type="number"
+          id="current-grade"
+          step="0.1"
+          min="1.0"
+          max="5.0"
+          value="2.5"
+          inputmode="decimal"
+        />
       </div>
 
-      <form id="grade-form" novalidate>
-        <div class="row-field">
-          <label for="current-grade">current standing</label>
-          <input
-            type="number"
-            id="current-grade"
-            step="0.1"
-            min="1.0"
-            max="5.0"
-            placeholder="2.5"
-            inputmode="decimal"
-            autofocus
-            required
-          />
-        </div>
-
-        <div class="row-field">
-          <label id="exam-weight-label" for="final-weight">midterm weight</label>
-          <input
-            type="number"
-            id="final-weight"
-            step="1"
-            min="1"
-            max="99"
-            placeholder="40"
-            inputmode="numeric"
-            required
-          />
-        </div>
-        <div class="presets weight-presets" aria-label="exam weight presets">
-          <button type="button" class="preset-btn weight-preset-btn" data-weight="40">
-            40% (60/40)
-          </button>
-        </div>
-
-        <div class="row-field">
-          <label id="target-grade-label" for="target-grade">target midterm</label>
-          <input
-            type="number"
-            id="target-grade"
-            step="0.1"
-            min="1.0"
-            max="5.0"
-            value="3.0"
-            inputmode="decimal"
-            required
-          />
-        </div>
-
-        <div class="presets" aria-label="target grade presets">
-          <button type="button" class="preset-btn target-preset-btn" data-target="1.2">1.2 dl</button>
-          <button type="button" class="preset-btn target-preset-btn" data-target="1.7">1.7 cl</button>
-          <button type="button" class="preset-btn target-preset-btn" data-target="3.0">3.0 pass</button>
-        </div>
-
-        <p id="error-msg" class="error-msg hidden" role="alert"></p>
-
-        <div class="actions">
-          <button type="submit" class="primary-btn">calculate</button>
-          <button type="button" id="reset-btn" class="reset-btn">reset</button>
-        </div>
-      </form>
-
-      <div id="result" class="result hidden" aria-live="polite">
-        <div class="result-top">
-          <div class="result-main">
-            <div id="required-grade" class="required-grade"></div>
-            <div class="result-meta">
-              <span id="status-badge" class="badge"></span>
-              <p id="raw-note" class="raw-note hidden"></p>
-            </div>
-          </div>
-          <button type="button" id="copy-btn" class="secondary-btn">copy</button>
-        </div>
-
-        <div id="readiness-meter" class="meter" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
-
-        <p id="result-message" class="result-message"></p>
-        <span id="copy-status" class="copy-status hidden" aria-live="polite">copied!</span>
+      <div class="row">
+        <label id="weight-label" for="final-weight">weight of the midterm</label>
+        <input
+          type="number"
+          id="final-weight"
+          step="1"
+          min="1"
+          max="99"
+          value="40"
+          inputmode="numeric"
+        />
       </div>
-    </section>
+
+      <div class="row">
+        <label for="target-grade">target grade</label>
+        <input
+          type="number"
+          id="target-grade"
+          step="0.1"
+          min="1.0"
+          max="5.0"
+          value="3.0"
+          inputmode="decimal"
+        />
+      </div>
+    </div>
+
+    <div class="result-area" aria-live="polite">
+      <div class="result-line">
+        <span id="required-grade" class="big-result">safe</span>
+        <span id="result-sub" class="result-sub">needed on<br />the midterm</span>
+      </div>
+
+      <div id="meter" class="meter" data-fill="6" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
   </main>
 
   <script src="app.js"></script>
